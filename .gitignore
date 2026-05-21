@@ -1,5 +1,5 @@
 # Python
-__pycache__/
+__pycache__
 *.pyc
 *.pyo
 *.pyd
@@ -11,7 +11,7 @@ ENV/
 
 # Backend
 backend/venv/
-backend/__pycache__/
+backend/__pycache__
 backend/*.pyc
 
 # Node / Frontend
@@ -29,8 +29,7 @@ build/
 .idea/
 *.swp
 *.swo
-*~
-.DS_Store
+~/.DS_Store
 
 # Environment files
 .env
