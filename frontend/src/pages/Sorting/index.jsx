@@ -101,28 +101,28 @@ export const SortingPage = () => {
             disabled={isRunning}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition font-mono"
           >
-            🔄 Random Array
+            Random Array
           </button>
           <button 
             onClick={() => runAlgorithm('quick')}
             disabled={isRunning}
             className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition font-mono"
           >
-            ⚡ Quick Sort (O(n log n))
+            Quick Sort (O(n log n))
           </button>
           <button 
             onClick={() => runAlgorithm('merge')}
             disabled={isRunning}
             className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 transition font-mono"
           >
-            🔄 Merge Sort (O(n log n))
+            Merge Sort (O(n log n))
           </button>
           <button 
             onClick={() => runAlgorithm('bubble')}
             disabled={isRunning}
             className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 transition font-mono"
           >
-            🫧 Bubble Sort (O(n²))
+            Bubble Sort (O(n²))
           </button>
 
           <button 
@@ -130,7 +130,7 @@ export const SortingPage = () => {
             disabled={isRunning}
             className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition font-mono"
             >
-            📍 Insertion Sort (O(n²))
+            Insertion Sort (O(n²))
           </button>
 
           <button 
@@ -138,7 +138,7 @@ export const SortingPage = () => {
             disabled={isRunning}
             className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50 transition font-mono"
             >
-            🎯 Selection Sort (O(n²))
+            Selection Sort (O(n²))
           </button>
         </div>
         

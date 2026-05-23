@@ -1,11 +1,22 @@
-export const BenchmarksPage = () => {
+const BenchmarksPage = () => {
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-3xl font-bold mb-6">Benchmarking Dashboard</h1>
-      <div className="bg-gray-800 p-8 rounded-lg text-center">
-        <p className="text-gray-400">Performance benchmarks coming soon!</p>
-        <p className="text-gray-500 mt-2">Runtime analysis vs theoretical complexity</p>
+    <div className="text-center py-12">
+      <div className="text-6xl mb-4">📈</div>
+      <h1 className="text-3xl font-bold text-white mb-4">Performance Benchmarks</h1>
+      <p className="text-gray-400 text-lg">
+        Coming soon! Compare algorithm performance with real-time charts.
+      </p>
+      <div className="mt-8 bg-gray-800 rounded-lg p-6 max-w-md mx-auto">
+        <p className="text-gray-300">Planned features:</p>
+        <ul className="text-gray-400 mt-2 space-y-1">
+          <li>• Runtime comparison charts</li>
+          <li>• Theoretical complexity overlays</li>
+          <li>• Input size sliders</li>
+          <li>• Export benchmark data</li>
+        </ul>
       </div>
     </div>
   )
 }
+
+export default BenchmarksPage

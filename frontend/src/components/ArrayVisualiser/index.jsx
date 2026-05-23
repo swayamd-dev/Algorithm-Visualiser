@@ -73,7 +73,7 @@ export const ArrayVisualiser = ({
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 bg-green-500 rounded"></div>
-          <span className="text-gray-300">Sorted ✓</span>
+          <span className="text-gray-300">Sorted</span>
         </div>
       </div>
     </div>
