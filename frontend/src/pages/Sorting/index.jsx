@@ -10,6 +10,8 @@ export const SortingPage = () => {
   const [currentStep, setCurrentStep] = useState('')
   const [message, setMessage] = useState('')
 
+  const [explanation, setAiExplanation] = useState('')
+
   const generateRandomArray = () => {
     const newArray = Array.from({ length: 12 }, () => Math.floor(Math.random() * 80) + 10)
     setArray(newArray)
@@ -22,6 +24,7 @@ export const SortingPage = () => {
     setFinalizedIndices([])
     setCurrentStep('')
     setMessage('')
+    setAiExplanation('')
   }
 
   const runAlgorithm = async (algorithm) => {
@@ -70,6 +73,44 @@ export const SortingPage = () => {
           setMessage(step.message)
         }
         
+        if (
+            step.type === 'swap' ||
+            step.type === 'info' ||
+            step.type === 'finalize'
+        ) {
+            fetch(
+                'http://localhost:8000/ai/explain', 
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }, 
+                    body: JSON.stringify(
+                        {
+                            algorithm,
+                            step
+                        }
+                    )
+                }
+            )
+            .then(async res => {
+                if (!res.ok){
+                    throw new Error(`HTTP ${res.status}`)
+                }
+                return res.json()
+            })
+            .then(tutorData => {
+                setAiExplanation(tutorData.explanation)
+            })
+            .catch(err => {
+                console.error(
+                    'AI tutor error: ', 
+                    err
+                )
+            })
+        }
+
+
         // Clear temporary highlights
         if (step.type !== 'compare' && step.type !== 'swap') {
           setComparingIndices([])
@@ -161,6 +202,18 @@ export const SortingPage = () => {
             </div>
           )}
         </div>
+
+        <div className="mt-4 p-4 bg-gray-900 rounded-lg">
+            <h3 className="text-cyan-400 font-bold mb-2">
+                🤖 AI Tutor
+            </h3>
+
+            <p className="text-gray-300">
+                {explanation ||
+                'Run an algorithm to see explanations'}
+            </p>
+        </div>
+        
       </div>
       
       {/* Array Visualizer */}

@@ -13,6 +13,7 @@ ENV/
 backend/venv/
 backend/__pycache__
 backend/*.pyc
+backend/.env
 
 # Node / Frontend
 node_modules/

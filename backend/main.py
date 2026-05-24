@@ -13,8 +13,13 @@ from algorithms.sorting import (
     insertion_sort_with_steps,  # NEW
     selection_sort_with_steps   # NEW
 )
+
+from ai_tutor import explain_step
 # Merge Sort, Quick sort, Insertion sort, Selection Sort, 
 
+class AiTutorRequest(BaseModel):
+    algorithm: str 
+    step: Dict[str, Any]
 
 app = FastAPI(title="DSA Visualiser API")
 
@@ -85,6 +90,12 @@ async def sort_stream(algorithm: str, array: str):
         yield f"data: {json.dumps({'type': 'complete', 'message': f'{algorithm.capitalize()} sort finished!'})}\n\n"
     
     return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+@app.post("/ai/explain")
+async def ai_tutor_explain(request: AiTutorRequest):
+    explanation = await explain_step(request.algorithm, request.step)
+    return {"explanation": explanation}
+
 
 if __name__ == "__main__":
     import uvicorn
