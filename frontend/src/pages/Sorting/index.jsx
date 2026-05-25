@@ -10,7 +10,8 @@ export const SortingPage = () => {
   const [currentStep, setCurrentStep] = useState('')
   const [message, setMessage] = useState('')
 
-  const [explanation, setAiExplanation] = useState('')
+  const [explanationHistory, setExplanationHistory] = useState([])
+  const [originalArray, setOriginalArray] = useState([])
 
   const generateRandomArray = () => {
     const newArray = Array.from({ length: 12 }, () => Math.floor(Math.random() * 80) + 10)
@@ -24,7 +25,19 @@ export const SortingPage = () => {
     setFinalizedIndices([])
     setCurrentStep('')
     setMessage('')
-    setAiExplanation('')
+    setExplanationHistory([])
+  }
+
+  const addExplanation = (type, text) => {
+    setExplanationHistory(prev => [
+      ...prev,
+      {
+        id: Date.now(),
+        type,
+        text,
+        time: new Date().toLocaleTimeString()
+      }
+    ])
   }
 
   const runAlgorithm = async (algorithm) => {
@@ -32,6 +45,7 @@ export const SortingPage = () => {
     
     setIsRunning(true)
     resetHighlights()
+    setOriginalArray([...array])
     
     try {
       const response = await fetch(`http://localhost:8000/sort/${algorithm}`, {
@@ -100,7 +114,10 @@ export const SortingPage = () => {
                 return res.json()
             })
             .then(tutorData => {
-                setAiExplanation(tutorData.explanation)
+                addExplanation(
+                  step.type,
+                  tutorData.explanation
+                )
             })
             .catch(err => {
                 console.error(
@@ -128,140 +145,248 @@ export const SortingPage = () => {
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="bg-gray-800 rounded-lg p-6 mb-6">
-        <h1 className="text-3xl font-bold mb-2 text-white">Sorting Algorithms</h1>
-        <p className="text-gray-400">Visualizing array sorting with step-by-step execution</p>
+  <div className="container mx-auto p-6">
+
+    {/* Header */}
+    <div className="bg-gray-800 rounded-lg p-6 mb-6">
+      <h1 className="text-3xl font-bold mb-2 text-white">
+        Sorting Algorithms
+      </h1>
+      <p className="text-gray-400">
+        Visualizing array sorting with step-by-step execution
+      </p>
+    </div>
+
+    {/* Control Panel */}
+    <div className="bg-gray-800 rounded-lg p-4 mb-6">
+
+      <div className="flex flex-wrap gap-3">
+
+        <button
+          onClick={generateRandomArray}
+          disabled={isRunning}
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition font-mono"
+        >
+          Random Array
+        </button>
+
+        <button
+          onClick={() => runAlgorithm('quick')}
+          disabled={isRunning}
+          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition font-mono"
+        >
+          Quick Sort (O(n log n))
+        </button>
+
+        <button
+          onClick={() => runAlgorithm('merge')}
+          disabled={isRunning}
+          className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 transition font-mono"
+        >
+          Merge Sort (O(n log n))
+        </button>
+
+        <button
+          onClick={() => runAlgorithm('bubble')}
+          disabled={isRunning}
+          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 transition font-mono"
+        >
+          Bubble Sort (O(n²))
+        </button>
+
+        <button
+          onClick={() => runAlgorithm('insertion')}
+          disabled={isRunning}
+          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition font-mono"
+        >
+          Insertion Sort (O(n²))
+        </button>
+
+        <button
+          onClick={() => runAlgorithm('selection')}
+          disabled={isRunning}
+          className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50 transition font-mono"
+        >
+          Selection Sort (O(n²))
+        </button>
       </div>
-      
-      {/* Control Panel */}
-      <div className="bg-gray-800 rounded-lg p-4 mb-6">
-        <div className="flex flex-wrap gap-3">
-          <button 
-            onClick={generateRandomArray}
-            disabled={isRunning}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition font-mono"
-          >
-            Random Array
-          </button>
-          <button 
-            onClick={() => runAlgorithm('quick')}
-            disabled={isRunning}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition font-mono"
-          >
-            Quick Sort (O(n log n))
-          </button>
-          <button 
-            onClick={() => runAlgorithm('merge')}
-            disabled={isRunning}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 transition font-mono"
-          >
-            Merge Sort (O(n log n))
-          </button>
-          <button 
-            onClick={() => runAlgorithm('bubble')}
-            disabled={isRunning}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 transition font-mono"
-          >
-            Bubble Sort (O(n²))
-          </button>
 
-          <button 
-            onClick={() => runAlgorithm('insertion')}
-            disabled={isRunning}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition font-mono"
-            >
-            Insertion Sort (O(n²))
-          </button>
+      {/* Status */}
+      <div className="mt-4 p-3 bg-gray-900 rounded-lg">
 
-          <button 
-            onClick={() => runAlgorithm('selection')}
-            disabled={isRunning}
-            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50 transition font-mono"
-            >
-            Selection Sort (O(n²))
-          </button>
+        <div className="font-mono text-sm">
+          <span className="text-gray-400">
+            Status:
+          </span>
+
+          <span className="text-yellow-400 ml-2">
+            {isRunning
+              ? '▶ Running...'
+              : '● Ready'}
+          </span>
         </div>
-        
-        {/* Status Display */}
-        <div className="mt-4 p-3 bg-gray-900 rounded-lg">
-          <div className="font-mono text-sm">
-            <span className="text-gray-400">Status:</span>
-            <span className="text-yellow-400 ml-2">{isRunning ? '▶ Running...' : '● Ready'}</span>
+
+        {currentStep && (
+          <div className="font-mono text-sm mt-1">
+            <span className="text-gray-400">
+              Step:
+            </span>
+
+            <span className="text-blue-400 ml-2">
+              {currentStep}
+            </span>
           </div>
-          {currentStep && (
-            <div className="font-mono text-sm mt-1">
-              <span className="text-gray-400">Step:</span>
-              <span className="text-blue-400 ml-2">{currentStep}</span>
-            </div>
-          )}
-          {message && (
-            <div className="font-mono text-sm mt-1">
-              <span className="text-gray-400">Info:</span>
-              <span className="text-green-400 ml-2">{message}</span>
-            </div>
-          )}
-        </div>
+        )}
 
-        <div className="mt-4 p-4 bg-gray-900 rounded-lg">
-            <h3 className="text-cyan-400 font-bold mb-2">
-                🤖 AI Tutor
-            </h3>
+        {message && (
+          <div className="font-mono text-sm mt-1">
+            <span className="text-gray-400">
+              Info:
+            </span>
 
-            <p className="text-gray-300">
-                {explanation ||
-                'Run an algorithm to see explanations'}
-            </p>
-        </div>
-        
+            <span className="text-green-400 ml-2">
+              {message}
+            </span>
+          </div>
+        )}
       </div>
-      
-      {/* Array Visualizer */}
-      <ArrayVisualiser 
-        array={array}
-        comparingIndices={comparingIndices}
-        swappingIndices={swappingIndices}
-        finalizedIndices={finalizedIndices}
-        showIndices={true}
-      />
-      
-      {/* Complexity Info */}
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gray-800 rounded-lg p-4">
-          <h3 className="font-bold text-blue-400 mb-2">Quick Sort</h3>
-          <p className="font-mono text-sm text-gray-300">Best: O(n log n)</p>
-          <p className="font-mono text-sm text-gray-300">Avg: O(n log n)</p>
-          <p className="font-mono text-sm text-gray-300">Worst: O(n²)</p>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-4">
-          <h3 className="font-bold text-purple-400 mb-2">Merge Sort</h3>
-          <p className="font-mono text-sm text-gray-300">Best: O(n log n)</p>
-          <p className="font-mono text-sm text-gray-300">Avg: O(n log n)</p>
-          <p className="font-mono text-sm text-gray-300">Worst: O(n log n)</p>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-4">
-          <h3 className="font-bold text-red-400 mb-2">Bubble Sort</h3>
-          <p className="font-mono text-sm text-gray-300">Best: O(n)</p>
-          <p className="font-mono text-sm text-gray-300">Avg: O(n²)</p>
-          <p className="font-mono text-sm text-gray-300">Worst: O(n²)</p>
-        </div>
 
-        <div className="bg-gray-800 rounded-lg p-4">
-            <h3 className="font-bold text-indigo-400 mb-2">Insertion Sort</h3>
-            <p className="font-mono text-sm text-gray-300">Best: O(n)</p>
-            <p className="font-mono text-sm text-gray-300">Avg: O(n²)</p>
-            <p className="font-mono text-sm text-gray-300">Worst: O(n²)</p>
-            <p className="font-mono text-xs text-gray-500 mt-1">Good for small/partially sorted data</p>
-        </div>
+    </div>
 
-        <div className="bg-gray-800 rounded-lg p-4">
-            <h3 className="font-bold text-pink-400 mb-2">Selection Sort</h3>
-            <p className="font-mono text-sm text-gray-300">Best: O(n²)</p>
-            <p className="font-mono text-sm text-gray-300">Avg: O(n²)</p>
-            <p className="font-mono text-sm text-gray-300">Worst: O(n²)</p>
-            <p className="font-mono text-xs text-gray-500 mt-1">Minimizes number of swaps</p>
+    {/* Original Array */}
+    {originalArray.length > 0 && (
+      <div className="bg-gray-800 rounded-lg p-4 mb-4">
+
+        <h3 className="text-blue-400 font-bold mb-2">
+          Original Array (Unsorted)
+        </h3>
+
+        <div className="flex gap-2 flex-wrap">
+          {originalArray.map((num, i) => (
+            <div
+              key={i}
+              className="bg-blue-600 px-3 py-2 rounded font-mono text-white"
+            >
+              {num}
+            </div>
+          ))}
         </div>
+      </div>
+    )}
+
+    {/* Array Visualizer */}
+    <ArrayVisualiser
+      array={array}
+      comparingIndices={comparingIndices}
+      swappingIndices={swappingIndices}
+      finalizedIndices={finalizedIndices}
+      showIndices={true}
+    />
+
+    {/* AI Tutor History BELOW GRAPH */}
+    <div className="mt-6 bg-gray-900 rounded-lg p-4">
+
+      <h3 className="text-cyan-400 font-bold mb-3">
+        🤖 AI Tutor Explanation History
+      </h3>
+
+      <div className="max-h-80 overflow-y-auto space-y-3 pr-2">
+
+        {explanationHistory.length === 0 && (
+          <p className="text-gray-400">
+            Run an algorithm to see explanations
+          </p>
+        )}
+
+        {explanationHistory.map(item => (
+          <div
+            key={item.id}
+            className="border border-gray-700 rounded-lg p-3 bg-gray-800"
+          >
+            <div className="flex items-center gap-2 mb-2">
+
+              <span className="text-xs text-gray-400">
+                {item.time}
+              </span>
+
+              <span
+                className={`
+                  px-2 py-1 rounded text-xs font-bold
+                  ${
+                    item.type === 'swap'
+                      ? 'bg-red-900 text-red-300'
+                      : item.type === 'compare'
+                      ? 'bg-yellow-900 text-yellow-300'
+                      : item.type === 'finalize'
+                      ? 'bg-green-900 text-green-300'
+                      : 'bg-blue-900 text-blue-300'
+                  }
+                `}
+              >
+                {item.type}
+              </span>
+
+            </div>
+
+            <p className="text-gray-200">
+              {item.text}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
-  )
+
+    {/* Complexity Info */}
+    <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <div className="bg-gray-800 rounded-lg p-4">
+        <h3 className="font-bold text-blue-400 mb-2">
+          Quick Sort
+        </h3>
+        <p className="font-mono text-sm text-gray-300">
+          Best: O(n log n)
+        </p>
+        <p className="font-mono text-sm text-gray-300">
+          Avg: O(n log n)
+        </p>
+        <p className="font-mono text-sm text-gray-300">
+          Worst: O(n²)
+        </p>
+      </div>
+
+      <div className="bg-gray-800 rounded-lg p-4">
+        <h3 className="font-bold text-purple-400 mb-2">
+          Merge Sort
+        </h3>
+        <p className="font-mono text-sm text-gray-300">
+          Best: O(n log n)
+        </p>
+        <p className="font-mono text-sm text-gray-300">
+          Avg: O(n log n)
+        </p>
+        <p className="font-mono text-sm text-gray-300">
+          Worst: O(n log n)
+        </p>
+      </div>
+
+      <div className="bg-gray-800 rounded-lg p-4">
+        <h3 className="font-bold text-red-400 mb-2">
+          Bubble Sort
+        </h3>
+        <p className="font-mono text-sm text-gray-300">
+          Best: O(n)
+        </p>
+        <p className="font-mono text-sm text-gray-300">
+          Avg: O(n²)
+        </p>
+        <p className="font-mono text-sm text-gray-300">
+          Worst: O(n²)
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+)
+ 
 }
